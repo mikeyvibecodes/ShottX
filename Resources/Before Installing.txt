@@ -1,0 +1,28 @@
+Shottx • Before installing
+
+Quit Shottr or disable any overlapping global shortcuts in Shottr first.
+If both apps try to use the same shortcut, the wrong app may open or
+Shottx may be unable to register it. Uninstalling Shottr is optional.
+
+Drag Shottx into Applications and launch it from there. Keep one copy
+running. If you switch permanently, you can also turn off Shottr at login.
+
+Default global shortcuts
+
+  ⇧⌘1    Shift + Command + 1           Full screen
+  ⇧⌘2    Shift + Command + 2           Select area
+  ⌃⌥⌘O   Control + Option + Command + O   Recognize text or QR
+
+Many editor shortcuts match Shottr. Global shortcuts are configurable.
+Shottx leaves the built-in macOS screenshot shortcuts unchanged.
+
+If a shortcut is unavailable, quit the other app. Open Shottx Settings →
+Hotkeys, then choose Try Again or record a different shortcut.
+
+Allow Screen Recording to capture and Accessibility to scroll automatically.
+Shottx does not remove other apps or change their settings.
+
+Shottx is free software under GNU GPL version 3 only (GPL-3.0-only).
+It comes without warranty. Find the license in Shottx.app under
+Contents/Resources/LICENSE.txt and the matching source ZIP alongside
+the disk image in the release.

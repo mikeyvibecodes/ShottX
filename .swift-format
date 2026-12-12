@@ -1,0 +1,9 @@
+{
+  "indentation": {"spaces": 4},
+  "lineLength": 116,
+  "respectsExistingLineBreaks": true,
+  "lineBreakBeforeControlFlowKeywords": false,
+  "indentSwitchCaseLabels": false,
+  "maximumBlankLines": 1,
+  "rules": {"OrderedImports": true, "DoNotUseSemicolons": true}
+}
