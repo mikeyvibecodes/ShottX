@@ -5,6 +5,45 @@ import XCTest
 
 final class WindowChromeTests: XCTestCase {
     @MainActor
+    func testExportHandlePreventsTitlebarMovementOnlyOverTheHandle() throws {
+        _ = NSApplication.shared
+        let image = try XCTUnwrap(Raster.render(size: CGSize(width: 80, height: 40)) { _ in })
+        let editor = Editor(doc: Document(image))
+        let window = editor.window
+        defer { window.close() }
+        let handle = try XCTUnwrap(editor.drag)
+        let tracking = try XCTUnwrap(handle.trackingAreas.first { $0.owner === handle })
+        XCTAssertTrue(tracking.options.isSuperset(of: [.inVisibleRect, .activeAlways, .mouseEnteredAndExited]))
+        let center = handle.convert(handle.bounds.middle, to: nil)
+        func event(_ type: NSEvent.EventType) throws -> NSEvent {
+            try XCTUnwrap(
+                NSEvent.enterExitEvent(
+                    with: type, location: center, modifierFlags: [],
+                    timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+                    context: nil, eventNumber: 1, trackingNumber: 0, userData: nil))
+        }
+        let enter = try event(.mouseEntered)
+        let exit = try event(.mouseExited)
+        XCTAssertTrue(window.isMovable)
+        for floating in [false, true] {
+            window.level = floating ? .floating : .normal
+            handle.mouseEntered(with: enter)
+            handle.mouseEntered(with: enter)
+            XCTAssertFalse(window.isMovable)
+            handle.mouseExited(with: exit)
+            XCTAssertTrue(window.isMovable)
+        }
+        window.isMovable = false
+        handle.mouseEntered(with: enter)
+        handle.mouseExited(with: exit)
+        XCTAssertFalse(window.isMovable)
+        window.isMovable = true
+        handle.mouseEntered(with: enter)
+        handle.removeFromSuperview()
+        XCTAssertTrue(window.isMovable)
+    }
+
+    @MainActor
     func testWindowButtonsStayCenteredAndHittableAcrossLevelChanges() async throws {
         _ = NSApplication.shared
         let image = try XCTUnwrap(Raster.render(size: CGSize(width: 80, height: 40)) { _ in })

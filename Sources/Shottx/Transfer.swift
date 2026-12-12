@@ -112,6 +112,7 @@ final class DragHandle: NSView {
     private static let size = NSSize(width: 30, height: 30)
     private let image: () -> CGImage?
     private var start: NSPoint?
+    private weak var movementLockedWindow: NSWindow?
     private let symbol = NSImage(systemSymbolName: "doc", accessibilityDescription: nil)?
         .withSymbolConfiguration(
             NSImage.SymbolConfiguration(pointSize: 14, weight: .medium)
@@ -125,6 +126,10 @@ final class DragHandle: NSView {
         setAccessibilityRole(.handle)
         setAccessibilityLabel("Drag to export PNG")
         setAccessibilityHelp(toolTip)
+        addTrackingArea(
+            NSTrackingArea(
+                rect: .zero, options: [.inVisibleRect, .activeAlways, .mouseEnteredAndExited],
+                owner: self, userInfo: nil))
     }
 
     required init?(coder: NSCoder) { nil }
@@ -149,6 +154,26 @@ final class DragHandle: NSView {
 
     override func resetCursorRects() {
         addCursorRect(bounds, cursor: .openHand)
+    }
+
+    // The window server can start moving a unified title bar before AppKit
+    // delivers mouseDown. Disable that behavior only over the PNG handle.
+    override func mouseEntered(with event: NSEvent) {
+        guard let window, window.isMovable else { return }
+        movementLockedWindow = window
+        window.isMovable = false
+    }
+
+    private func restoreMovement() {
+        movementLockedWindow?.isMovable = true
+        movementLockedWindow = nil
+    }
+
+    override func mouseExited(with event: NSEvent) { restoreMovement() }
+
+    override func viewWillMove(toWindow newWindow: NSWindow?) {
+        restoreMovement()
+        super.viewWillMove(toWindow: newWindow)
     }
 
     override func mouseDown(with event: NSEvent) { start = event.locationInWindow }
