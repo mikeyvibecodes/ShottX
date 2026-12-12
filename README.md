@@ -46,6 +46,8 @@ On first Save, choose the folder for subsequent screenshots. During area capture
 
 ## Develop
 
+If you’re using a coding agent, start with the [AI contributor guide](Docs/AI/README.md). It links each kind of change to the relevant code and checks.
+
 Omit `--dmg` for an app-only build. Ordinary launches follow the pointer. The [build and release guide](Docs/Release.md) explains isolated builds, native walkthroughs and troubleshooting. Source is under [Sources/Shottx](Sources/Shottx), with synthetic [XCTest cases](Tests/ShottxTests).
 
 [Automation](Docs/Automation.md) · [Keyboard guide](Docs/Shortcuts.md) · [Installation](Docs/Installation.md)

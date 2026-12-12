@@ -28,6 +28,7 @@ include() {
 
 for file in LICENSE Package.swift .gitignore .swift-format README.md \
     Docs/{Automation,Installation,Release,Shortcuts}.md \
+    Docs/AI/{README,Contributing,Engineering}.md \
     Resources/{Info.plist,Shottx.icns,"Before Installing.txt"} \
     Scripts/*.sh Scripts/*.swift Sources/Shottx/*.swift \
     Sources/Shottx/Diagnostics/*.swift Tests/ShottxTests/*.swift; do
