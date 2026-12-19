@@ -4,6 +4,34 @@ import ServiceManagement
 import SwiftUI
 import Vision
 
+enum AppVisibility {
+    case automatic, menuBarOnly, dockOnly
+
+    init(_ defaults: UserDefaults = .standard) {
+        if defaults.bool(forKey: "menuBarOnly") {
+            self = .menuBarOnly
+        } else {
+            self = defaults.bool(forKey: "hideIcon") ? .dockOnly : .automatic
+        }
+    }
+
+    var showsMenuBarIcon: Bool { self != .dockOnly }
+
+    func policy(editorOpen: Bool) -> NSApplication.ActivationPolicy {
+        switch self {
+        case .menuBarOnly: return .accessory
+        case .dockOnly: return .regular
+        case .automatic: return editorOpen ? .regular : .accessory
+        }
+    }
+
+    @MainActor @discardableResult func apply(editorOpen: Bool) -> Bool {
+        let target = policy(editorOpen: editorOpen)
+        guard NSApp.activationPolicy() != target else { return false }
+        return NSApp.setActivationPolicy(target)
+    }
+}
+
 @MainActor
 enum Preferences {
     private static var window: SettingsWindow?
@@ -16,7 +44,7 @@ enum Preferences {
             "windowBackground": "Transparent", "matteRGB": 0xFFFFFF, "delay": 3,
             "scrollLimit": 20_000, "scrollSpeed": 3, "reverseScroll": false,
             "language": "", "joinLines": false,
-            "hideIcon": false, "hideSplash": false, "onTop": false,
+            "hideIcon": false, "menuBarOnly": false, "hideSplash": false, "onTop": false,
             "wheelZoom": true, "preferActual": false, "escCopy": false, "escSave": false,
             "links": false, "historyLimit": 6, "saveHistory": false, "confirmations": true, "fontName": "",
         ])
@@ -171,6 +199,7 @@ private struct GeneralSettings: View {
     @AppStorage("afterPin") private var afterPin = false
     @AppStorage("afterThumbnail") private var afterThumbnail = false
     @AppStorage("hideIcon") private var hideIcon = false
+    @AppStorage("menuBarOnly") private var menuBarOnly = false
     @AppStorage("hideSplash") private var hideSplash = false
     @AppStorage("autoHide") private var autoHide = true
     @AppStorage("legacyArea") private var legacyArea = false
@@ -231,7 +260,10 @@ private struct GeneralSettings: View {
             Section("Startup and menu bar") {
                 LoginItemRow()
                 Toggle("Hide the capture palette at launch", isOn: $hideSplash)
-                Toggle("Hide the menu bar icon", isOn: $hideIcon)
+                Toggle("Menu bar only (never show in Dock)", isOn: $menuBarOnly)
+                    .help("Keep Shottx in the menu bar and out of the Dock and Command-Tab switcher while editing.")
+                Toggle("Hide the menu bar icon", isOn: menuBarOnly ? .constant(false) : $hideIcon)
+                    .disabled(menuBarOnly)
             }
 
             Section("Screen capture") {

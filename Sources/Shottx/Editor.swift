@@ -313,7 +313,7 @@ private final class StrokeSliderCell: NSSliderCell {
         canvas.fit()
     }
     func show() {
-        if NSApp.activationPolicy() != .regular { NSApp.setActivationPolicy(.regular) }
+        AppVisibility().apply(editorOpen: true)
         window.level = prefs.bool(forKey: "onTop") ? .floating : .normal
         NSApp.activate(ignoringOtherApps: true)
         DisplayPlacement.present(window)
@@ -336,7 +336,7 @@ private final class StrokeSliderCell: NSSliderCell {
         pendingCut?.cancel()
         cancelStrokeTracking()
         InlineText.commit(in: self)
-        if !prefs.bool(forKey: "hideIcon") { NSApp.setActivationPolicy(.accessory) }
+        AppVisibility().apply(editorOpen: false)
     }
     func windowDidResize(_ notification: Notification) { layout() }
     func windowDidResignKey(_ notification: Notification) {

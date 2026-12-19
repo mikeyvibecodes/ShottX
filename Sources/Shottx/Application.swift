@@ -17,6 +17,7 @@ import UniformTypeIdentifiers
     }
     let palette = Palette()
     var menus: Menus!
+    private var visibility = AppVisibility()
     var editor: Editor?
     var previousApp: NSRunningApplication?
     var pending = [URL]()
@@ -100,6 +101,8 @@ import UniformTypeIdentifiers
         Hotkeys.shared.start(reviewFirst: requestedReview) { [weak self] in self?.route($0) }
         let reviewHotkeys = requestedReview || Hotkeys.shared.hasRegistrationIssue
         menus = Menus { [weak self] in self?.route($0) }
+        visibility = AppVisibility()
+        visibility.apply(editorOpen: false)
         menus.recent = { [weak self] in
             guard let self, self.limit > 0 else { return [] }
             return self.pages
@@ -113,7 +116,7 @@ import UniformTypeIdentifiers
             let urls = pending
             pending = []
             application(NSApp, open: urls)
-        } else if !reviewHotkeys && (!prefs.bool(forKey: "hideSplash") || prefs.bool(forKey: "hideIcon")) {
+        } else if !reviewHotkeys && (!prefs.bool(forKey: "hideSplash") || !visibility.showsMenuBarIcon) {
             showPalette()
         }
         if reviewHotkeys {
@@ -129,6 +132,20 @@ import UniformTypeIdentifiers
         }
     }
     @objc func settingsChanged() {
+        let updated = AppVisibility()
+        if updated != visibility {
+            visibility = updated
+            let open = editor?.window.isVisible == true || editor?.window.isMiniaturized == true
+            let focused = NSApp.keyWindow
+            if updated.apply(editorOpen: open), let focused {
+                // Changing the Dock policy can deactivate the Settings window.
+                DispatchQueue.main.async { [weak focused] in
+                    guard let focused, focused.isVisible, NSApp.keyWindow == nil else { return }
+                    NSApp.activate(ignoringOtherApps: true)
+                    focused.makeKeyAndOrderFront(nil)
+                }
+            }
+        }
         menus?.refresh()
         editor?.window.level = prefs.bool(forKey: "onTop") ? .floating : .normal
         if limit == 0 {

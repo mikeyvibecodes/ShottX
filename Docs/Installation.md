@@ -13,6 +13,12 @@ If you downloaded the source ZIP, [build Shottx from source](../README.md#run) b
 
 Shottx uses ⇧⌘1 for Full Screen, ⇧⌘2 for Area and ⌃⌥⌘O for Text/QR. Other global actions are configurable. Shottx leaves macOS’s ⇧⌘3 and ⇧⌘4 unchanged. See the [shortcut guide](Shortcuts.md).
 
+## Use Shottx from the menu bar
+
+In **Settings → General → Startup and menu bar**, turn on **Menu bar only (never show in Dock)**. The setting takes effect immediately and persists after relaunch. Shottx keeps its menu bar icon visible and stays out of the Dock and Command-Tab switcher, even when the editor is open. Choose **Reopen Shottx** from the menu bar to return to the editor.
+
+To start without the capture palette, also turn on **Hide the capture palette at launch**.
+
 ## Authorize only what you use
 
 - To annotate a file, drop it on the palette. No screen capture is required.

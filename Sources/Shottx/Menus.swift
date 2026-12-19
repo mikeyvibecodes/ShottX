@@ -6,6 +6,7 @@ final class Menus: NSObject, NSMenuDelegate, NSMenuItemValidation {
     private let action: (String) -> Void
     private let focus: () -> (window: NSWindow?, document: Document?)
     private lazy var status = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+    private var requestedIconVisibility: Bool?
     private var restoreIcon: Task<Void, Never>?
     private var shortcuts: [(item: NSMenuItem, id: String, title: String)] = []
 
@@ -65,7 +66,12 @@ final class Menus: NSObject, NSMenuDelegate, NSMenuItemValidation {
     }
 
     func refresh() {
-        status.isVisible = !UserDefaults.standard.bool(forKey: "hideIcon")
+        let visible = AppVisibility().showsMenuBarIcon
+        if requestedIconVisibility != visible {
+            // AppKit writes defaults inside isVisible, synchronously reentering refresh().
+            requestedIconVisibility = visible
+            status.isVisible = visible
+        }
         updateLabels()
     }
 

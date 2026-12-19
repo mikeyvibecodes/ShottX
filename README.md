@@ -1,6 +1,8 @@
 # Shottx
 
-A free native macOS screenshot editor and menu bar app. Built in Swift with AppKit, SwiftUI, ScreenCaptureKit, Vision, Core Graphics, and Image I/O. No third-party runtime dependencies. Shottx runs independently of Shottr. This v2 preview is distributed as source for local builds.
+A free native macOS screenshot editor and menu bar app. Built in Swift with AppKit, SwiftUI, ScreenCaptureKit, Vision, Core Graphics, and Image I/O. No third-party runtime dependencies. Shottx runs independently of Shottr. [Download the latest DMG](https://github.com/mikeyvibecodes/ShottX/releases/latest/download/ShottX.dmg) for Apple silicon on macOS 14 or later, or [build from source](#run).
+
+To keep Shottx out of the Dock even while editing, enable **Settings → General → Startup and menu bar → Menu bar only (never show in Dock)**. Use **Reopen Shottx** in the menu bar to return to the editor.
 
 ## Before installing
 
